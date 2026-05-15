@@ -15,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.learnjatpackcompose.di.EmployeeContainer
 import com.example.learnjatpackcompose.presentation.EmployeeViewModel
 import com.example.learnjatpackcompose.presentation.EmployeeViewModelFactory
+import com.example.learnjatpackcompose.ui.theme.EmployeeScreen
 import com.example.learnjatpackcompose.ui.theme.LearnJatpackComposeTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,8 +23,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        employeeContainer = EmployeeContainer(applicationContext)
         setContent {
-            LearnJatpackComposeTheme(true, dynamicColor = true) {
+            LearnJatpackComposeTheme(false, dynamicColor = true) {
                 val viewModel: EmployeeViewModel = viewModel (
                     factory = EmployeeViewModelFactory(
                         employeeContainer.getAllEmployeesUseCase,
@@ -31,6 +33,7 @@ class MainActivity : ComponentActivity() {
                         employeeContainer.insertSampleEmployeesUseCase
                     )
                 )
+                EmployeeScreen(viewModel)
             }
         }
     }

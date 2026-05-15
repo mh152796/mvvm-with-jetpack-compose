@@ -1,6 +1,7 @@
 package com.example.learnjatpackcompose.presentation
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.learnjatpackcompose.domain.usecase.GetAllEmployeesUseCase
 import com.example.learnjatpackcompose.domain.usecase.InsertEmployeeUseCase
 import com.example.learnjatpackcompose.domain.usecase.InsertSampleEmployeesUseCase
@@ -14,9 +15,9 @@ class EmployeeViewModel(
     private val getAllEmployeesUseCase: GetAllEmployeesUseCase,
     private val insertEmployeeUseCase: InsertEmployeeUseCase,
     private val insertSampleEmployeesUseCase: InsertSampleEmployeesUseCase
-    ) {
+) : ViewModel() {
 
-    private  val _uiState = MutableStateFlow<EmployeeUiState>(EmployeeUiState.Loading)
+    private val _uiState = MutableStateFlow<EmployeeUiState>(EmployeeUiState.Loading)
     val uiState: StateFlow<EmployeeUiState> = _uiState.asStateFlow()
 
     init {
@@ -24,27 +25,35 @@ class EmployeeViewModel(
     }
 
     private fun loadEmployees() {
-         viewModelScope.launch {
-         getAllEmployeesUseCase().catch { exception ->
-             _uiState.value = EmployeeUiState.Error(exception.message ?: "Unknown error")
-         }.collect { employees ->
-             _uiState.value = EmployeeUiState.Success(employees)
-         }
-         }
+        viewModelScope.launch {
+            getAllEmployeesUseCase()
+                .catch { exception ->
+                    _uiState.value = EmployeeUiState.Error(
+                        exception.message ?: "Unknown error"
+                    )
+                }
+                .collect { employees ->
+                    _uiState.value = EmployeeUiState.Success(employees)
+                }
+        }
     }
 
-    fun insertEmployees(){
+    fun insertEmployees() {
         viewModelScope.launch {
-            try{
-                val currentStates = _uiState.value
-                if(currentStates is EmployeeUiState.Success){
-                 _uiState.value = currentStates.copy(isLoading = true)
+            try {
+                val currentState = _uiState.value
+
+                if (currentState is EmployeeUiState.Success) {
+                    _uiState.value = currentState.copy(isLoading = true)
                 }
+
                 insertSampleEmployeesUseCase()
-            } catch (e: Exception){
-                _uiState.value = EmployeeUiState.Error("Failed to insert employees ${e.message}")
+
+            } catch (e: Exception) {
+                _uiState.value = EmployeeUiState.Error(
+                    "Failed to insert employees ${e.message}"
+                )
             }
         }
-
     }
 }

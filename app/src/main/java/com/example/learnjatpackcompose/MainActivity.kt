@@ -11,37 +11,29 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.learnjatpackcompose.di.EmployeeContainer
+import com.example.learnjatpackcompose.presentation.EmployeeViewModel
+import com.example.learnjatpackcompose.presentation.EmployeeViewModelFactory
 import com.example.learnjatpackcompose.ui.theme.LearnJatpackComposeTheme
 
 class MainActivity : ComponentActivity() {
+    private lateinit var employeeContainer: EmployeeContainer
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             LearnJatpackComposeTheme(true, dynamicColor = true) {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
+                val viewModel: EmployeeViewModel = viewModel (
+                    factory = EmployeeViewModelFactory(
+                        employeeContainer.getAllEmployeesUseCase,
+                        employeeContainer.insertEmployeeUseCase,
+                        employeeContainer.insertSampleEmployeesUseCase
                     )
-                }
+                )
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    LearnJatpackComposeTheme {
-        Greeting("Android")
-    }
-}
